@@ -1,28 +1,64 @@
+
+"use client";
+
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { Github, ExternalLink, Loader2 } from "lucide-react";
+import {
+  Github,
+  ExternalLink,
+  Loader2,
+  FolderGit2,
+} from "lucide-react";
 import styles from "./Projects.module.css";
 
 const fallbackProjects = [
+
   {
-    _id: "1",
+    _id: "3",
     title: "BharatCrafts",
     description:
-      "A full-stack e-commerce platform featuring authentication, product management, order tracking, cart system, admin inventory dashboard, and user order history with REST API integration.",
-    techStack: ["ReactJS", "Node.js", "MongoDB", "Express", "REST API"],
+      "Built a full-stack e-commerce platform to promote and sell handcrafted products. Features include user authentication, product management, shopping cart, order tracking, admin inventory management, and order history.",
+    techStack: [
+      "React.js",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "REST API",
+    ],
     githubUrl: "https://github.com/yogesh",
-    liveUrl: "#",
+    liveUrl: "",
+    featured: true,
+  },
+  {
+    _id: "1",
+    title: "Gym Management System",
+    description:
+      "Developed a gym management platform with member management, attendance tracking, trainer dashboards, and membership management. Focused on reusable UI components and efficient backend integration.",
+    techStack: [
+      "Next.js",
+      "Node.js",
+      "MySQL",
+      "Prisma",
+      "Tailwind CSS",
+    ],
+    githubUrl: "https://github.com/yogesh",
+    liveUrl: "",
     featured: true,
   },
   {
     _id: "2",
     title: "Karigar",
     description:
-      "A responsive business website promoting local artisans. Optimized for UI performance, accessibility, and cross-browser compatibility, achieving a 30% improvement.",
-    techStack: ["ReactJS", "Bootstrap", "JavaScript", "CSS3"],
+      "Created a responsive business website designed to promote local artisans and their products. Focused on clean UI, responsive layouts, accessibility, and cross-browser compatibility.",
+    techStack: [
+      "React.js",
+      "JavaScript",
+      "Bootstrap",
+      "CSS3",
+    ],
     githubUrl: "https://github.com/yogesh",
-    liveUrl: "#",
-    featured: true,
+    liveUrl: "",
+    featured: false,
   },
 ];
 
@@ -31,45 +67,106 @@ export default function Projects() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios
-      .get("/api/projects")
-      .then((res) => setProjects(res.data))
-      .catch(() => setProjects(fallbackProjects))
-      .finally(() => setLoading(false));
+    let isMounted = true;
+
+    const fetchProjects = async () => {
+      try {
+        const res = await axios.get("/api/projects");
+
+        if (isMounted) {
+          const data = Array.isArray(res.data)
+            ? res.data
+            : [];
+
+          setProjects(data.length > 0 ? data : fallbackProjects);
+        }
+      } catch (error) {
+        console.error("Failed to fetch projects:", error);
+
+        if (isMounted) {
+          setProjects(fallbackProjects);
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchProjects();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   return (
     <section
       id="projects"
       className="section"
-      style={{ background: "var(--bg2)", maxWidth: "100%", padding: "100px 0" }}
+      style={{
+        background: "var(--bg2)",
+        maxWidth: "100%",
+        padding: "100px 0",
+      }}
     >
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 32px" }}>
-        <div className="section-label">Projects</div>
-        <h2 className="section-title">Things I've built</h2>
+      <div
+        style={{
+          maxWidth: 1100,
+          margin: "0 auto",
+          padding: "0 32px",
+        }}
+      >
+        <div className="section-label">My Work</div>
+
+        <h2 className="section-title">
+          Projects I've built
+        </h2>
+
+        <p
+          style={{
+            color: "var(--text2)",
+            marginTop: 12,
+            marginBottom: 40,
+            maxWidth: 600,
+            lineHeight: 1.7,
+          }}
+        >
+          A collection of applications and solutions I've
+          developed using modern frontend and backend
+          technologies.
+        </p>
 
         {loading ? (
           <div className={styles.loading}>
-            <Loader2 size={28} className={styles.spinner} />
+            <Loader2
+              size={28}
+              className={styles.spinner}
+            />
             <span>Loading projects...</span>
           </div>
         ) : (
           <div className={styles.grid}>
             {projects.map((project, i) => (
-              <ProjectCard key={project._id} project={project} index={i} />
+              <ProjectCard
+                key={project._id || project.id || i}
+                project={project}
+                index={i}
+              />
             ))}
           </div>
         )}
 
         <div className={styles.footer}>
           <a
-            href="https://github.com/yogesh"
+            href="https://github.com/Yogeshrajput24179"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="btn-outline"
           >
             <Github size={16} />
             View All on GitHub
+            <ExternalLink size={14} />
           </a>
         </div>
       </div>
@@ -78,58 +175,73 @@ export default function Projects() {
 }
 
 function ProjectCard({ project, index }) {
+  const techStack = Array.isArray(project.techStack)
+    ? project.techStack
+    : [];
+
   return (
     <div
       className={styles.card}
-      style={{ animationDelay: `${index * 100}ms` }}
+      style={{
+        animationDelay: `${index * 100}ms`,
+      }}
     >
-      {/* Top accent line */}
       <div className={styles.topLine} />
 
       <div className={styles.cardTop}>
         <div className={styles.folderIcon}>
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"
-              stroke="#58a6ff"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <FolderGit2
+            size={38}
+            strokeWidth={1.5}
+          />
         </div>
+
         <div className={styles.links}>
-          {project.githubUrl && (
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={styles.iconLink}
-              title="GitHub"
-            >
-              <Github size={18} />
-            </a>
-          )}
-          {project.liveUrl && project.liveUrl !== "#" && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={styles.iconLink}
-              title="Live Demo"
-            >
-              <ExternalLink size={18} />
-            </a>
-          )}
+          {project.githubUrl &&
+            project.githubUrl !== "#" && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.iconLink}
+                title="View Source Code"
+                aria-label={`View ${project.title} source code`}
+              >
+                <Github size={18} />
+              </a>
+            )}
+
+          {project.liveUrl &&
+            project.liveUrl !== "#" && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.iconLink}
+                title="Live Demo"
+                aria-label={`View ${project.title} live demo`}
+              >
+                <ExternalLink size={18} />
+              </a>
+            )}
         </div>
       </div>
 
-      <h3 className={styles.title}>{project.title}</h3>
-      <p className={styles.desc}>{project.description}</p>
+      <h3 className={styles.title}>
+        {project.title}
+      </h3>
+
+      <p className={styles.desc}>
+        {project.description}
+      </p>
 
       <div className={styles.techRow}>
-        {project.techStack.map((t) => (
-          <span key={t} className={styles.tech}>
-            {t}
+        {techStack.map((tech) => (
+          <span
+            key={tech}
+            className={styles.tech}
+          >
+            {tech}
           </span>
         ))}
       </div>
